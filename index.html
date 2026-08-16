@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1a18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Il mio piano</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23b0441c'/><path d='M18 40l9-16 8 11 5-7 6 12z' fill='white'/></svg>">
+<style>
+:root{
+  --bg:#faf8f5; --card:#fff; --ink:#1b1a18; --muted:#6f6a64; --line:#e7e2db;
+  --accent:#b0441c; --accent-soft:#fdf1ec; --green:#2f6b4f; --green-soft:#edf5f0;
+  --blue:#2b5580; --blue-soft:#eef2f7; --purple:#7a4a86; --purple-soft:#f5eef7;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.55;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  padding-bottom:calc(74px + var(--safe-b));
+}
+.wrap{max-width:600px;margin:0 auto;padding:0 14px}
+h1,h2,h3,h4{margin:0;letter-spacing:-.01em}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit;font-size:16px}
+
+/* ---------- header ---------- */
+.top{background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 0 16px;position:sticky;top:0;z-index:40}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dt{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;font-weight:700}
+.dn{font-size:22px;font-weight:800;margin-top:1px}
+.navdate{display:flex;gap:6px;align-items:center}
+.navdate button{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.13);font-size:17px;line-height:1;display:grid;place-items:center;color:#fff}
+.navdate button:active{background:rgba(255,255,255,.28)}
+
+/* ---------- generic ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}
+.sec-t{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:22px 0 8px}
+.muted{color:var(--muted)}
+.sm{font-size:13.5px;line-height:1.5}
+.xs{font-size:12.5px;line-height:1.45;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:20px}
+.pill-a{background:var(--accent-soft);color:var(--accent)}
+.pill-g{background:var(--green-soft);color:var(--green)}
+.pill-b{background:var(--blue-soft);color:var(--blue)}
+.pill-p{background:var(--purple-soft);color:var(--purple)}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:11px 13px;border-radius:0 10px 10px 0;margin:11px 0;font-size:13.5px;line-height:1.5}
+.callout b,.callout strong{color:var(--accent)}
+.callout.g{border-color:var(--green);background:var(--green-soft)}
+.callout.g b,.callout.g strong{color:var(--green)}
+.callout.p{border-color:var(--purple);background:var(--purple-soft)}
+.callout.p b,.callout.p strong{color:var(--purple)}
+.btn{display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:11px 16px;font-weight:700;font-size:14.5px;text-align:center}
+.btn:active{opacity:.75}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.wide{display:block;width:100%}
+.btn.acc{background:var(--accent)}
+
+/* ---------- esercizi ---------- */
+.exr{border-bottom:1px solid var(--line)}
+.exr:last-child{border-bottom:none}
+.exhead{display:flex;align-items:center;gap:11px;padding:11px 0}
+.cb{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:0 0 auto;display:grid;place-items:center;background:#fff;transition:.12s}
+.cb.on{background:var(--green);border-color:var(--green)}
+.cb svg{width:14px;height:14px;opacity:0;stroke:#fff;stroke-width:3.4;fill:none}
+.cb.on svg{opacity:1}
+.exname{flex:1;min-width:0}
+.exname b{display:block;font-size:14.5px;font-weight:700;line-height:1.3}
+.exr.done .exname b{opacity:.45;text-decoration:line-through}
+.exdose{font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chev{width:26px;text-align:center;color:var(--muted);font-size:12px;transition:.15s}
+.exr.open .chev{transform:rotate(180deg)}
+.exbody{display:none;padding:2px 0 15px}
+.exr.open .exbody{display:block}
+figure{margin:0 0 10px;background:#f6f3ef;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figure svg{display:block;width:100%;height:auto;background:#f6f3ef}
+.figcap{display:flex;border-top:1px solid var(--line)}
+.figcap button{flex:1;padding:8px;font-size:12px;font-weight:700;color:var(--muted);background:#f6f3ef}
+.figcap button.on{background:var(--ink);color:#fff}
+.errl{list-style:none;padding:0;margin:9px 0 0}
+.errl li{position:relative;padding-left:19px;font-size:13px;color:var(--muted);margin-bottom:5px;line-height:1.45}
+.errl li::before{content:"✕";position:absolute;left:0;color:#b3453a;font-weight:800;font-size:11px;top:2px}
+.logrow{display:flex;gap:8px;align-items:center;margin-top:11px}
+.logrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff}
+.prev{font-size:12px;color:var(--muted);margin-top:5px}
+.yt{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none}
+
+/* ---------- progress bar ---------- */
+.pbar{height:7px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:9px}
+.pbar i{display:block;height:100%;background:var(--green);width:0;transition:.3s}
+
+/* ---------- pasti ---------- */
+.mcard{border:1px solid var(--line);border-radius:13px;margin:10px 0;overflow:hidden;background:#fff}
+.mhead{padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.mslot{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.mname{font-size:15.5px;font-weight:700;margin-top:2px;line-height:1.25}
+.mmac{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.mbody{padding:0 14px 13px;border-top:1px solid var(--line);padding-top:12px}
+.ingl{list-style:none;padding:0;margin:0 0 10px}
+.ingl li{font-size:13.5px;padding:3px 0 3px 16px;position:relative}
+.ingl li::before{content:"·";position:absolute;left:5px;color:var(--accent);font-weight:800}
+.procl{padding-left:19px;margin:0;font-size:13.5px}
+.procl li{margin-bottom:5px;line-height:1.45}
+.macts{display:flex;gap:8px;padding:0 14px 13px}
+.macts button{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px;font-size:13px;font-weight:700;color:var(--muted);background:#fff}
+.macts button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.alt{padding:0 14px 13px}
+.altitem{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:7px}
+.altitem:active{background:#f6f3ef}
+.altitem.cur{border-color:var(--green);background:var(--green-soft)}
+
+/* ---------- tabelle ---------- */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px 8px 6px 0;border-bottom:1px solid var(--line);font-weight:800}
+td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.n{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;padding-right:0}
+
+/* ---------- form ---------- */
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:11px}
+.f label{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+.f input,.f select{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;width:100%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- nav ---------- */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);display:flex;z-index:50;padding-bottom:var(--safe-b)}
+nav button{flex:1;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:10.5px;font-weight:700}
+nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent)}
+.view{display:none}
+.view.on{display:block}
+details{border:1px solid var(--line);border-radius:12px;background:#fff;margin:10px 0;overflow:hidden}
+details summary{padding:13px 15px;font-weight:700;font-size:14.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"▾";color:var(--muted);font-size:12px;transition:.15s}
+details[open] summary::after{transform:rotate(180deg)}
+details .dc{padding:0 15px 15px;border-top:1px solid var(--line);padding-top:12px}
+.chart{width:100%;height:auto;display:block}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--safe-b));background:var(--ink);color:#fff;
+  padding:11px 18px;border-radius:11px;font-size:13.5px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:88%}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <div class="dt" id="hDate">—</div>
+      <div class="dn" id="hDay">—</div>
+    </div>
+    <div class="navdate">
+      <button id="bPrev" aria-label="Giorno precedente">‹</button>
+      <button id="bToday" aria-label="Oggi" style="width:auto;padding:0 12px;font-size:12px;font-weight:800">OGGI</button>
+      <button id="bNext" aria-label="Giorno successivo">›</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-oggi" class="view on"></section>
+  <section id="v-cibo" class="view"></section>
+  <section id="v-prog" class="view"></section>
+  <section id="v-info" class="view"></section>
+</main>
+
+<nav>
+  <button data-v="oggi" class="on"><svg viewBox="0 0 24 24"><path d="M6 3v3M18 3v3M3 9h18M4 6h16a1 1 0 011 1v13a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1z"/></svg>Oggi</button>
+  <button data-v="cibo"><svg viewBox="0 0 24 24"><path d="M5 3v8a3 3 0 003 3v7M8 3v6M11 3v6M18 3c-1.5 2-2 4-2 7h4c0-3-.5-5-2-7zM18 10v11"/></svg>Cibo</button>
+  <button data-v="prog"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>Progressi</button>
+  <button data-v="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Info</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DATI — esercizi, allenamenti, pasti
+   Le pose sono coordinate su una griglia 200x160, suolo a y=142.
+   Giunti: h=testa n=collo p=bacino  e/w=gomito/polso  k/f=ginocchio/piede
+   Il suffisso 2 è l'arto sul lato opposto.
+   ============================================================ */
+
+const G = 142; // linea del suolo
+
+const EX = {
+  /* ---------------- PALESTRA ---------------- */
+  goblet: {
+    n: "Goblet squat", area: "Gambe",
+    cue: "Manubrio tenuto verticale contro il petto, gomiti sotto. Piedi larghi come le spalle, punte leggermente in fuori. Scendi mandando il sedere indietro e in basso finché le cosce sono parallele al pavimento, poi risali spingendo con tutto il piede.",
+    err: ["Le ginocchia collassano verso l'interno: pensa ad 'aprirle' verso le punte dei piedi", "Talloni che si staccano da terra: hai le caviglie rigide, scendi meno", "Schiena che si arrotonda in basso: petto alto, sguardo avanti"],
+    a: {h:[96,42],n:[96,56],p:[98,92],e:[80,74],w:[90,64],e2:[112,74],w2:[102,64],k:[94,116],f:[92,G],k2:[104,116],f2:[106,G]},
+    b: {h:[92,62],n:[93,76],p:[100,104],e:[78,92],w:[88,82],e2:[110,92],w2:[100,82],k:[86,116],f:[92,G],k2:[112,114],f2:[108,G]},
+    props: [["db",96,64]]
+  },
+  panca: {
+    n: "Panca con manubri", area: "Spinta",
+    cue: "Sdraiata sulla panca, piedi ben piantati a terra. Manubri all'altezza del petto, gomiti a circa 45° dal busto (non a 90°). Spingi in alto senza far sbattere i manubri tra loro, e scendi lentamente.",
+    err: ["Gomiti spalancati a 90°: è la posizione che infiamma le spalle", "Scendere troppo in basso forzando: fermati quando il gomito è all'altezza del busto", "Sollevare il sedere dalla panca per spingere di più"],
+    a: {h:[54,86],n:[70,86],p:[118,88],e:[74,68],w:[74,56],e2:[74,104],w2:[74,116],k:[142,102],f:[140,G],k2:[142,102],f2:[140,G]},
+    b: {h:[54,86],n:[70,86],p:[118,88],e:[76,74],w:[80,62],e2:[76,98],w2:[80,110],k:[142,102],f:[140,G],k2:[142,102],f2:[140,G]},
+    props: [["rect",48,90,90,7],["db",74,54],["db",74,118]]
+  },
+  lat: {
+    n: "Lat machine presa neutra", area: "Schiena",
+    cue: "Palmi che si guardano, cosce bloccate sotto il cuscinetto. Parti a braccia distese e comincia il movimento abbassando le scapole, non piegando i gomiti. Porta la maniglia verso il petto alto, poi risali controllando.",
+    err: ["Tirare con le braccia dimenticando le scapole: il movimento parte dalla schiena", "Sbilanciarsi indietro con tutto il busto per aiutarsi", "Lasciar risalire il peso di colpo perdendo il controllo"],
+    a: {h:[100,52],n:[100,66],p:[100,100],e:[96,44],w:[96,26],e2:[104,44],w2:[104,26],k:[92,120],f:[80,G],k2:[108,120],f2:[116,G]},
+    b: {h:[100,58],n:[100,72],p:[100,104],e:[86,64],w:[96,54],e2:[114,64],w2:[104,54],k:[92,122],f:[80,G],k2:[108,122],f2:[116,G]},
+    props: [["line",100,10,100,26],["line",90,26,110,26]]
+  },
+  rumeno: {
+    n: "Stacco rumeno", area: "Posteriore",
+    cue: "Gambe quasi tese ma ginocchia morbide, mai bloccate. Manda il sedere indietro come per chiudere un cassetto e lascia scendere i pesi lungo le gambe restando a contatto. Scendi finché senti tirare dietro la coscia, poi risali spingendo il bacino avanti.",
+    err: ["Piegare le ginocchia trasformandolo in uno squat", "Arrotondare la schiena: il petto resta aperto per tutto il movimento", "Allontanare i pesi dalle gambe, che sovraccarica la lombare"],
+    a: {h:[96,40],n:[96,54],p:[98,92],e:[96,72],w:[96,90],e2:[100,72],w2:[100,90],k:[96,118],f:[96,G],k2:[102,118],f2:[102,G]},
+    b: {h:[64,58],n:[74,62],p:[104,86],e:[76,84],w:[78,104],e2:[80,84],w2:[82,104],k:[104,116],f:[100,G],k2:[108,116],f2:[104,G]},
+    props: [["db",96,92],["db",78,106]]
+  },
+  affondi: {
+    n: "Affondi indietro", area: "Gambe",
+    cue: "In piedi, fai un passo lungo all'indietro e scendi finché il ginocchio dietro sfiora terra. Il peso resta quasi tutto sulla gamba davanti. Spingi col tallone davanti per tornare su. Vanno all'indietro e non in avanti perché così il ginocchio è più protetto.",
+    err: ["Passo troppo corto, che manda il ginocchio davanti oltre la punta del piede", "Busto che crolla in avanti: resta eretta", "Perdere l'equilibrio: guarda un punto fisso davanti a te"],
+    a: {h:[98,42],n:[98,56],p:[98,92],e:[94,74],w:[94,90],e2:[102,74],w2:[102,90],k:[96,116],f:[96,G],k2:[102,116],f2:[102,G]},
+    b: {h:[92,46],n:[92,60],p:[94,96],e:[88,78],w:[88,94],e2:[98,78],w2:[98,94],k:[86,118],f:[84,G],k2:[122,124],f2:[128,G]},
+    props: []
+  },
+  rematore: {
+    n: "Rematore al cavo basso", area: "Schiena",
+    cue: "Seduta, schiena dritta e petto aperto, presa neutra. Comincia portando le scapole indietro e in basso, poi piega i gomiti tenendoli vicini al corpo. Tira fino all'ombelico, tieni un istante, e torna controllando.",
+    err: ["Dondolare avanti e indietro col busto per dare slancio", "Alzare le spalle verso le orecchie mentre tiri", "Aprire troppo i gomiti verso l'esterno"],
+    a: {h:[92,58],n:[92,72],p:[92,102],e:[104,80],w:[124,84],e2:[104,86],w2:[124,88],k:[120,104],f:[146,110],k2:[120,104],f2:[146,110]},
+    b: {h:[90,56],n:[90,70],p:[90,102],e:[82,80],w:[102,86],e2:[82,86],w2:[102,90],k:[120,104],f:[146,110],k2:[120,104],f2:[146,110]},
+    props: [["line",124,86,180,96],["rect",84,104,26,7]]
+  },
+  hipthrust: {
+    n: "Hip thrust", area: "Glutei",
+    cue: "Schiena alta appoggiata al bordo della panca, piedi piantati a terra, ginocchia a 90° quando sei in alto. Spingi coi talloni e alza il bacino finché busto e cosce sono in linea. Stringi i glutei in cima per un secondo, poi scendi lentamente.",
+    err: ["Iperestendere la schiena in cima invece di stringere i glutei", "Spingere sulle punte dei piedi invece che sui talloni", "Piedi troppo vicini o troppo lontani: cerca i 90° al ginocchio"],
+    a: {h:[52,84],n:[66,88],p:[100,116],e:[70,100],w:[80,110],e2:[70,100],w2:[80,110],k:[124,110],f:[124,G],k2:[124,110],f2:[124,G]},
+    b: {h:[52,80],n:[66,84],p:[102,96],e:[70,94],w:[80,102],e2:[70,94],w2:[80,102],k:[126,96],f:[126,G],k2:[126,96],f2:[126,G]},
+    props: [["rect",42,88,32,7],["bar",102,92]]
+  },
+  facepull: {
+    n: "Face pull", area: "Spalle",
+    cue: "Corda agganciata all'altezza degli occhi, carico leggero — è un esercizio di qualità, non di forza. Tira la corda verso la fronte aprendo le mani ai lati della testa e ruotando gli avambracci verso l'alto. Le scapole si avvicinano.",
+    err: ["Usare troppo carico e tirare col bicipite invece che con la schiena alta", "Tenere i gomiti bassi: devono restare all'altezza delle spalle", "Non ruotare gli avambracci, perdendo il pezzo migliore dell'esercizio"],
+    a: {h:[92,52],n:[92,66],p:[92,100],e:[112,68],w:[132,66],e2:[112,74],w2:[132,72],k:[88,120],f:[80,G],k2:[100,120],f2:[108,G]},
+    b: {h:[92,52],n:[92,66],p:[92,100],e:[76,64],w:[80,46],e2:[76,76],w2:[80,58],k:[88,120],f:[80,G],k2:[100,120],f2:[108,G]},
+    props: [["line",132,68,182,64],["line",178,52,178,80]]
+  },
+  pushupInc: {
+    n: "Push-up su rialzo", area: "Spinta",
+    cue: "Mani su un rialzo — panca, tavolo, sedia — larghe poco più delle spalle. Corpo in linea retta dalla testa ai talloni, glutei contratti. Scendi con i gomiti a 45° dal busto finché il petto sfiora il rialzo, poi spingi. Più il rialzo è alto, più è facile.",
+    err: ["Bacino che sprofonda: contrai glutei e addome", "Sedere all'insù: stai facendo un altro esercizio", "Gomiti spalancati a 90°, che stressano le spalle"],
+    a: {h:[62,74],n:[74,78],p:[110,94],e:[74,90],w:[74,104],e2:[74,90],w2:[74,104],k:[132,110],f:[152,G],k2:[132,110],f2:[152,G]},
+    b: {h:[64,88],n:[76,92],p:[112,104],e:[86,98],w:[74,104],e2:[86,98],w2:[74,104],k:[134,118],f:[152,G],k2:[134,118],f2:[152,G]},
+    props: [["rect",56,106,34,7]]
+  },
+  trazioni: {
+    n: "Trazioni assistite", area: "Schiena",
+    cue: "Ginocchia sul cuscinetto della macchina assistita, presa poco più larga delle spalle. Parti abbassando le scapole, poi tira portando il mento verso la sbarra. Scendi lentamente fino a braccia quasi distese.",
+    err: ["Partire da braccia completamente rilassate, che stressa le spalle", "Dondolare per prendere slancio", "Impostare troppa assistenza: devi faticare nelle ultime ripetizioni"],
+    a: {h:[100,64],n:[100,78],p:[100,110],e:[92,50],w:[90,30],e2:[108,50],w2:[110,30],k:[96,126],f:[92,G],k2:[104,126],f2:[108,G]},
+    b: {h:[100,44],n:[100,58],p:[100,92],e:[88,42],w:[90,30],e2:[112,42],w2:[110,30],k:[96,110],f:[92,132],k2:[104,110],f2:[108,132]},
+    props: [["line",70,28,130,28]]
+  },
+  farmer: {
+    n: "Farmer walk", area: "Core",
+    cue: "Un manubrio pesante per mano, braccia lungo i fianchi. Cammina dritta a passo normale, spalle indietro e petto alto, addome contratto. Sembra banale: è uno dei migliori esercizi per postura e core che esistano.",
+    err: ["Spalle chiuse in avanti sotto il peso: è proprio quello che devi evitare", "Camminare inclinate da un lato", "Trattenere il respiro: respira normalmente"],
+    a: {h:[96,44],n:[96,58],p:[96,94],e:[92,76],w:[92,96],e2:[102,76],w2:[102,96],k:[88,118],f:[82,G],k2:[104,118],f2:[112,G]},
+    b: {h:[96,42],n:[96,56],p:[96,92],e:[92,74],w:[92,94],e2:[102,74],w2:[102,94],k:[80,116],f:[70,G],k2:[110,116],f2:[122,G]},
+    props: [["db",92,98],["db",102,98]]
+  },
+  cardio: {
+    n: "Intervalli su bici o vogatore", area: "Cardio",
+    cue: "30 secondi a ritmo forte — un 7-8 su 10 di fatica, in cui riesci a dire solo poche parole — seguiti da 60 secondi molto calmi. Ripeti per il tempo previsto. Non partire troppo forte al primo intervallo: sono i più facili da sbagliare.",
+    err: ["Andare al massimo e crollare al terzo intervallo", "Non rallentare davvero nel recupero, che rovina l'intervallo dopo", "Saltare il defaticamento finale"],
+    a: {h:[86,56],n:[88,70],p:[92,100],e:[100,80],w:[116,84],e2:[100,80],w2:[116,84],k:[112,104],f:[104,122],k2:[112,104],f2:[128,116]},
+    b: {h:[86,56],n:[88,70],p:[92,100],e:[100,80],w:[116,84],e2:[100,80],w2:[116,84],k:[112,104],f:[126,120],k2:[112,104],f2:[104,118]},
+    props: [["circ",116,120,16],["line",116,84,116,104]]
+  },
+
+  /* ---------------- CASA ---------------- */
+  bulgaro: {
+    n: "Squat bulgaro", area: "Gambe",
+    cue: "Collo del piede posteriore appoggiato su una sedia, gamba davanti a circa un passo di distanza. Scendi in verticale piegando la gamba davanti finché la coscia è quasi parallela a terra. Il peso resta sulla gamba davanti. È il miglior esercizio per gambe e glutei che si possa fare senza pesi.",
+    err: ["Piede davanti troppo vicino alla sedia: il ginocchio va oltre la punta", "Spingere sulla gamba dietro invece che su quella davanti", "Busto che si inclina troppo in avanti"],
+    a: {h:[88,42],n:[88,56],p:[90,92],e:[84,74],w:[84,90],e2:[94,74],w2:[94,90],k:[86,116],f:[84,G],k2:[112,110],f2:[132,104]},
+    b: {h:[84,58],n:[84,72],p:[88,104],e:[80,88],w:[80,102],e2:[90,88],w2:[90,102],k:[80,122],f:[84,G],k2:[112,120],f2:[132,104]},
+    props: [["rect",124,104,34,7]]
+  },
+  ponte: {
+    n: "Ponte glutei su una gamba", area: "Glutei",
+    cue: "Sdraiata sulla schiena, un piede a terra con ginocchio piegato, l'altra gamba distesa in aria. Spingi col tallone appoggiato e alza il bacino finché busto e coscia sono in linea. Stringi il gluteo in alto per un secondo.",
+    err: ["Spingere con la punta del piede invece che col tallone", "Inarcare la lombare invece di usare i glutei", "Far ruotare il bacino verso il lato scarico"],
+    a: {h:[46,116],n:[60,118],p:[96,124],e:[62,128],w:[76,132],e2:[62,128],w2:[76,132],k:[122,114],f:[122,G],k2:[124,112],f2:[152,102]},
+    b: {h:[46,116],n:[60,116],p:[98,104],e:[62,126],w:[76,132],e2:[62,126],w2:[76,132],k:[124,100],f:[124,G],k2:[128,92],f2:[156,78]},
+    props: []
+  },
+  rematoreZaino: {
+    n: "Rematore a busto flesso", area: "Schiena",
+    cue: "Zaino carico o bottiglie in mano. Piega il busto in avanti a circa 45° con la schiena piatta e le ginocchia morbide. Tira i pesi verso i fianchi partendo dalle scapole, gomiti vicini al corpo. Scendi lentamente.",
+    err: ["Schiena arrotondata: è l'errore che fa male alla lombare", "Alzarsi con il busto a ogni ripetizione per aiutarsi", "Tirare solo con le braccia dimenticando le scapole"],
+    a: {h:[62,64],n:[74,68],p:[106,86],e:[76,90],w:[78,110],e2:[80,90],w2:[82,110],k:[108,114],f:[104,G],k2:[112,114],f2:[108,G]},
+    b: {h:[62,64],n:[74,68],p:[106,86],e:[90,80],w:[84,94],e2:[94,80],w2:[88,96],k:[108,114],f:[104,G],k2:[112,114],f2:[108,G]},
+    props: [["db",78,112],["db",84,96]]
+  },
+  pike: {
+    n: "Pike push-up", area: "Spinta",
+    cue: "Mani su un rialzo, piedi a terra, sedere in alto a formare una V rovesciata. Piega i gomiti e porta la testa verso il rialzo, poi spingi. È la spinta sopra la testa fatta in sicurezza: costruisce forza e mobilità di spalla insieme.",
+    err: ["V troppo aperta, che la trasforma in un push-up normale", "Gomiti spalancati verso l'esterno", "Forzare la discesa se le spalle sono rigide: scendi meno"],
+    a: {h:[64,84],n:[74,88],p:[102,60],e:[72,98],w:[68,110],e2:[72,98],w2:[68,110],k:[118,100],f:[126,G],k2:[118,100],f2:[126,G]},
+    b: {h:[62,100],n:[74,98],p:[102,62],e:[84,102],w:[68,110],e2:[84,102],w2:[68,110],k:[118,100],f:[126,G],k2:[118,100],f2:[126,G]},
+    props: [["rect",54,112,32,7]]
+  },
+  goodmorning: {
+    n: "Good morning con zaino", area: "Posteriore",
+    cue: "Zaino carico sulle spalle, piedi larghi come il bacino, ginocchia morbide. Manda il sedere indietro e inclina il busto in avanti tenendo la schiena piatta, fino a circa 45°. Risali spingendo il bacino avanti.",
+    err: ["Arrotondare la schiena in discesa", "Piegare le ginocchia come in uno squat", "Scendere troppo perdendo la posizione della schiena"],
+    a: {h:[94,42],n:[94,56],p:[96,92],e:[90,60],w:[92,50],e2:[100,60],w2:[98,50],k:[94,118],f:[94,G],k2:[100,118],f2:[100,G]},
+    b: {h:[62,60],n:[74,64],p:[104,86],e:[74,58],w:[70,50],e2:[80,60],w2:[76,52],k:[104,116],f:[100,G],k2:[110,116],f2:[106,G]},
+    props: []
+  },
+  ytw: {
+    n: "Prone Y–T–W", area: "Spalle",
+    cue: "A pancia in giù sul tappetino, fronte a terra. Solleva le braccia da terra disegnando prima una Y sopra la testa, poi una T ai lati, poi una W coi gomiti piegati vicino al corpo. Movimenti piccoli e lenti: senti lavorare tra le scapole.",
+    err: ["Alzare la testa e inarcare il collo: la fronte resta a terra", "Usare lo slancio invece del muscolo", "Alzare troppo: bastano pochi centimetri fatti bene"],
+    a: {h:[52,120],n:[68,122],p:[112,126],e:[58,110],w:[42,100],e2:[58,132],w2:[42,140],k:[132,128],f:[156,130],k2:[132,128],f2:[156,130]},
+    b: {h:[52,120],n:[68,122],p:[112,126],e:[62,104],w:[76,94],e2:[62,138],w2:[76,146],k:[132,128],f:[156,130],k2:[132,128],f2:[156,130]},
+    props: [["line",20,148,180,148]]
+  },
+  squat: {
+    n: "Squat a corpo libero", area: "Gambe",
+    cue: "Piedi larghi come le spalle, punte leggermente in fuori, braccia avanti per bilanciarti. Scendi mandando il sedere indietro finché le cosce sono parallele, petto alto. Risali spingendo con tutto il piede.",
+    err: ["Ginocchia che cadono verso l'interno", "Talloni che si sollevano", "Scendere di schiena invece che di anche"],
+    a: {h:[96,42],n:[96,56],p:[98,92],e:[104,68],w:[118,66],e2:[104,72],w2:[118,70],k:[94,116],f:[92,G],k2:[104,116],f2:[106,G]},
+    b: {h:[92,62],n:[93,76],p:[100,104],e:[106,80],w:[122,74],e2:[106,84],w2:[122,78],k:[86,116],f:[92,G],k2:[112,114],f2:[108,G]},
+    props: []
+  },
+  mountain: {
+    n: "Mountain climber", area: "Cardio",
+    cue: "In posizione di plank alto sulle mani. Porta alternativamente un ginocchio verso il petto a ritmo costante, senza far salire il bacino. Respira regolarmente.",
+    err: ["Sedere che sale a ogni ripetizione", "Andare troppo veloce perdendo la posizione del busto", "Appoggiare il piede a terra invece di tenerlo sospeso"],
+    a: {h:[58,80],n:[70,84],p:[108,98],e:[68,98],w:[66,G],e2:[68,98],w2:[66,G],k:[132,112],f:[152,G],k2:[96,108],f2:[86,118]},
+    b: {h:[58,80],n:[70,84],p:[108,98],e:[68,98],w:[66,G],e2:[68,98],w2:[66,G],k:[96,106],f:[86,116],k2:[132,112],f2:[152,G]},
+    props: [["line",20,148,180,148]]
+  },
+  plank: {
+    n: "Plank", area: "Core",
+    cue: "Sugli avambracci, gomiti sotto le spalle. Corpo in linea retta dalla testa ai talloni. Contrai glutei e addome come se stessi per ricevere un pugno nella pancia. Respira: non trattenere il fiato.",
+    err: ["Bacino che sprofonda verso terra: è lì che si carica la lombare", "Sedere troppo in alto, che toglie tutto il lavoro", "Trattenere il respiro per tenere di più"],
+    a: {h:[54,94],n:[68,98],p:[108,110],e:[64,112],w:[46,118],e2:[64,112],w2:[46,118],k:[134,122],f:[156,G],k2:[134,122],f2:[156,G]},
+    b: {h:[54,94],n:[68,98],p:[108,110],e:[64,112],w:[46,118],e2:[64,112],w2:[46,118],k:[134,122],f:[156,G],k2:[134,122],f2:[156,G]},
+    props: [["line",20,148,180,148]]
+  },
+  shouldertap: {
+    n: "Plank con tocco della spalla", area: "Core",
+    cue: "Plank alto sulle mani, piedi un po' più larghi per stabilità. Tocca con una mano la spalla opposta e rimetti giù, poi cambia. Il lavoro vero è impedire al bacino di ruotare.",
+    err: ["Bacino che oscilla a ogni tocco: allarga i piedi e rallenta", "Andare veloce: è un esercizio di controllo, non di velocità", "Sedere in alto"],
+    a: {h:[58,82],n:[70,86],p:[108,100],e:[68,102],w:[66,G],e2:[68,102],w2:[66,G],k:[134,116],f:[156,G],k2:[134,116],f2:[156,G]},
+    b: {h:[58,82],n:[70,86],p:[108,100],e:[68,102],w:[66,G],e2:[84,94],w2:[74,84],k:[134,116],f:[156,G],k2:[134,116],f2:[156,G]},
+    props: [["line",20,148,180,148]]
+  },
+  deadbug: {
+    n: "Dead bug", area: "Core",
+    cue: "Sdraiata sulla schiena, braccia verso il soffitto e ginocchia a 90°. Distendi lentamente un braccio dietro la testa e la gamba opposta in avanti, senza far staccare la lombare da terra. Torna e cambia lato.",
+    err: ["Lombare che si stacca da terra: è il segnale di fermarsi prima", "Andare veloce: è un esercizio lentissimo", "Trattenere il respiro"],
+    a: {h:[48,116],n:[62,118],p:[104,124],e:[64,102],w:[66,86],e2:[64,102],w2:[66,86],k:[110,102],f:[132,108],k2:[110,102],f2:[132,108]},
+    b: {h:[48,116],n:[62,118],p:[104,124],e:[52,102],w:[38,92],e2:[64,102],w2:[66,86],k:[126,110],f:[152,116],k2:[110,102],f2:[132,108]},
+    props: [["line",20,138,180,138]]
+  },
+
+  /* ---------------- MOBILITÀ ---------------- */
+  wallslide: {
+    n: "Wall slide", area: "Mobilità",
+    cue: "Schiena, testa e sedere contro il muro. Avambracci e dorso delle mani appoggiati al muro, gomiti all'altezza delle spalle. Fai scivolare le braccia verso l'alto senza staccare polsi e gomiti. Torna giù lentamente.",
+    err: ["Staccare i polsi dal muro: quello è il tuo limite attuale, non barare", "Inarcare la schiena per salire di più", "Alzare le spalle verso le orecchie"],
+    a: {h:[112,52],n:[112,66],p:[112,100],e:[96,66],w:[98,50],e2:[96,66],w2:[98,50],k:[110,120],f:[100,G],k2:[110,120],f2:[100,G]},
+    b: {h:[112,52],n:[112,66],p:[112,100],e:[100,52],w:[104,32],e2:[100,52],w2:[104,32],k:[110,120],f:[100,G],k2:[110,120],f2:[100,G]},
+    props: [["line",122,20,122,G]]
+  },
+  disloc: {
+    n: "Dislocazioni con asciugamano", area: "Mobilità",
+    cue: "Asciugamano o manico di scopa, presa larghissima, braccia tese. Porta lentamente le braccia da davanti al corpo fin dietro la schiena, senza mai piegare i gomiti. Con le settimane restringi progressivamente la presa.",
+    err: ["Piegare i gomiti per riuscire a passare: allarga la presa invece", "Andare veloce: dev'essere lentissimo", "Inarcare la schiena per compensare"],
+    a: {h:[96,46],n:[96,60],p:[96,96],e:[74,72],w:[62,84],e2:[118,72],w2:[130,84],k:[92,120],f:[88,G],k2:[102,120],f2:[106,G]},
+    b: {h:[96,46],n:[96,60],p:[96,96],e:[70,44],w:[60,30],e2:[122,44],w2:[132,30],k:[92,120],f:[88,G],k2:[102,120],f2:[106,G]},
+    props: [["line",62,84,130,84],["line",60,30,132,30]]
+  },
+  openbook: {
+    n: "Open book", area: "Mobilità",
+    cue: "Sdraiata su un fianco, ginocchia piegate a 90° e braccia distese davanti, una sull'altra. Apri lentamente il braccio in alto seguendolo con lo sguardo, fino a portarlo dall'altra parte. Le ginocchia restano ferme a terra.",
+    err: ["Far seguire le ginocchia al movimento: devono restare bloccate", "Andare a strappi invece che lentamente", "Non respirare: espira mentre apri"],
+    a: {h:[48,112],n:[64,114],p:[104,120],e:[76,104],w:[92,98],e2:[76,104],w2:[92,98],k:[116,100],f:[142,110],k2:[116,100],f2:[142,110]},
+    b: {h:[48,112],n:[64,114],p:[104,120],e:[52,96],w:[34,86],e2:[76,104],w2:[92,98],k:[116,100],f:[142,110],k2:[116,100],f2:[142,110]},
+    props: [["line",20,134,180,134]]
+  },
+  toracica: {
+    n: "Estensione toracica", area: "Mobilità",
+    cue: "Asciugamano arrotolato stretto, messo per terra all'altezza delle scapole. Sdraiati sopra con le ginocchia piegate, mani dietro la testa, e lasciati andare indietro respirando profondamente. Resta lì e respira.",
+    err: ["Mettere il rotolo troppo in basso, sulla lombare", "Tirare la testa con le mani", "Trattenere il respiro: è la respirazione che apre il torace"],
+    a: {h:[46,110],n:[62,112],p:[102,122],e:[58,100],w:[50,96],e2:[58,100],w2:[50,96],k:[120,104],f:[122,G],k2:[120,104],f2:[122,G]},
+    b: {h:[38,120],n:[58,114],p:[102,122],e:[48,104],w:[36,104],e2:[48,104],w2:[36,104],k:[120,104],f:[122,G],k2:[120,104],f2:[122,G]},
+    props: [["circ",70,124,6],["line",20,G,180,G]]
+  },
+  pettorale: {
+    n: "Allungamento pettorale allo stipite", area: "Mobilità",
+    cue: "Avambraccio appoggiato allo stipite della porta, gomito all'altezza della spalla. Fai un piccolo passo avanti e ruota il busto dalla parte opposta finché senti tirare sul petto. Tieni e respira.",
+    err: ["Spingere fino al dolore: deve tirare, non fare male", "Gomito troppo alto, che stressa la spalla", "Ruotare solo la testa invece del busto"],
+    a: {h:[92,50],n:[92,64],p:[92,98],e:[112,64],w:[120,48],e2:[86,80],w2:[86,98],k:[88,120],f:[82,G],k2:[98,120],f2:[104,G]},
+    b: {h:[84,52],n:[84,66],p:[86,100],e:[112,62],w:[122,46],e2:[78,82],w2:[78,100],k:[78,122],f:[70,G],k2:[92,122],f2:[100,G]},
+    props: [["line",126,20,126,G]]
+  }
+};
+
+/* ---------------- ALLENAMENTI ---------------- */
+const WORKOUTS = {
+  gymA: { t:"Gambe + Schiena", ph:1, note:"Abbina 1+2 in superserie, poi 3+4. Tre giri per coppia.",
+    items:[["goblet","3 × 12"],["panca","2 × 15"],["lat","3 × 12"],["rumeno","3 × 12"],["plank","3 × 30\""]] },
+  gymB: { t:"Trazione + Catena posteriore", ph:1, note:"Abbina 1+2, poi 3+4. Il face pull è l'esercizio più importante della settimana per le tue spalle.",
+    items:[["affondi","3 × 12 per lato"],["rematore","3 × 15"],["hipthrust","3 × 15"],["facepull","3 × 20"],["deadbug","3 × 10 per lato"]] },
+  gymC: { t:"Full body + metabolico", ph:1, note:"Circuito: tre giri sui primi quattro, poi il finisher cardio.",
+    items:[["rumeno","3 × 12"],["pushupInc","3 × max−2"],["trazioni","3 × 10"],["farmer","2 × 40 m"],["cardio","8 min"]] },
+  homeA: { t:"Gambe + Spinta", ph:2, note:"3–4 giri, 60 secondi di pausa tra un giro e l'altro.",
+    items:[["bulgaro","10 per lato"],["pushupInc","10–15"],["ponte","12 per lato"],["rematoreZaino","15–20"],["plank","40\""]] },
+  homeB: { t:"Catena posteriore + Spalle sane", ph:2, note:"3–4 giri, 60 secondi di pausa.",
+    items:[["affondi","12 per lato"],["pike","5–10"],["goodmorning","15–20"],["ytw","8 per lettera"],["deadbug","10 per lato"]] },
+  homeC: { t:"Metabolica · 40\" lavoro / 20\" pausa", ph:2, note:"4 giri, 60 secondi di recupero pieno tra un giro e l'altro.",
+    items:[["squat","40\""],["pushupInc","40\""],["affondi","40\""],["mountain","40\""],["shouldertap","40\""]] }
+};
+
+const MOBILITY = [["wallslide","10 ripetizioni"],["disloc","10 ripetizioni"],["openbook","8 per lato"],["toracica","60 secondi"],["pettorale","30\" per lato"]];
+
+/* giorno della settimana → cosa si fa (0=domenica) */
+const WEEK = {
+  1:{type:"work",slot:"A"}, 3:{type:"work",slot:"B"}, 5:{type:"work",slot:"C"},
+  2:{type:"steps"}, 4:{type:"zona2"}, 6:{type:"zona2"}, 0:{type:"rest"}
+};
+
+/* ============================================================
+   PASTI — pool per fascia oraria. Ogni piatto ha kcal e proteine
+   calcolate sugli ingredienti. Le quantità di cereali sono a crudo.
+   ============================================================ */
+
+const MEALS = {
+  /* ---------------- COLAZIONI ---------------- */
+  c1: { s:"col", n:"Yogurt greco, avena e banana", k:414, p:29, t:2,
+    ing:["200 g yogurt greco 0%","35 g fiocchi d'avena","1 banana","10 g mandorle"],
+    proc:["Versa lo yogurt in una ciotola.","Aggiungi l'avena a crudo e mescola.","Completa con la banana a rondelle e le mandorle tritate grossolanamente."] },
+  c2: { s:"col", n:"Pane e ricotta", k:314, p:16, t:3,
+    ing:["60 g pane integrale","100 g ricotta","1 cucchiaino di miele","caffè"],
+    proc:["Tosta il pane.","Spalma la ricotta e completa con un filo di miele."] },
+  c3: { s:"col", n:"Porridge al burro d'arachidi", k:451, p:20, t:8,
+    ing:["60 g fiocchi d'avena","200 ml latte scremato","18 g burro d'arachidi 100%","100 g frutti di bosco"],
+    proc:["Scalda avena e latte in un pentolino a fuoco medio.","Mescola per 5 minuti finché si addensa.","Togli dal fuoco, incorpora il burro d'arachidi e completa coi frutti di bosco."] },
+  c4: { s:"col", n:"Uova e pane tostato", k:220, p:13, t:8,
+    ing:["2 uova","50 g pane integrale","1 pomodoro","caffè"],
+    proc:["Cuoci le uova in padella antiaderente senza grassi, o alla coque.","Tosta il pane e servi con il pomodoro a fette, sale e pepe."] },
+  c5: { s:"col", n:"Pancake proteici", k:360, p:19, t:12,
+    ing:["35 g fiocchi d'avena","1 uovo","100 g ricotta","100 g frutti di bosco"],
+    proc:["Frulla avena, uovo e metà della ricotta fino a ottenere una pastella liscia.","Cuoci piccoli pancake in padella antiaderente calda, 2 minuti per lato.","Servi con la ricotta rimasta e i frutti di bosco."] },
+  c6: { s:"col", n:"Cappuccino e cornetto", k:450, p:28, t:1,
+    ing:["1 cappuccino","1 cornetto","150 g skyr"],
+    proc:["È la colazione del giorno libero. Lo skyr accanto serve a non arrivare a pranzo affamata."] },
+  c7: { s:"col", n:"Yogurt, banana e noci", k:321, p:24, t:2,
+    ing:["200 g yogurt greco 0%","1 banana","15 g noci"],
+    proc:["Unisci tutto in una ciotola. Trenta secondi."] },
+  c8: { s:"col", n:"Toast con albume e avocado", k:395, p:24, t:9,
+    ing:["60 g pane integrale","150 g albume","40 g avocado","pomodorini"],
+    proc:["Strapazza l'albume in padella antiaderente con sale e pepe.","Tosta il pane e schiaccia sopra l'avocado.","Completa con l'albume e i pomodorini tagliati a metà."] },
+
+  /* ---------------- PRANZI ---------------- */
+  p1: { s:"pra", n:"Riso, pollo e zucchine", k:614, p:53, t:25,
+    ing:["70 g riso basmati","140 g petto di pollo","200 g zucchine","10 g olio EVO","limone, erbe"],
+    proc:["Metti il riso a bollire in acqua salata, 10-12 minuti.","Taglia le zucchine a rondelle e falle saltare in padella con metà olio.","Aggiungi il pollo a strisce, cuoci 6-7 minuti finché è dorato.","Unisci il riso scolato, l'olio rimasto, una grattata di limone e le erbe."] },
+  p2: { s:"pra", n:"Insalatona di tonno e borlotti", k:525, p:48, t:8,
+    ing:["120 g tonno al naturale","180 g fagioli borlotti in scatola","pomodori","40 g pane integrale","10 g olio EVO","limone"],
+    proc:["Sciacqua e scola bene i borlotti.","Uniscili al tonno sgocciolato e ai pomodori a spicchi.","Condisci con olio, succo di limone, sale e pepe — il limone qui serve davvero: moltiplica l'assorbimento del ferro dei legumi.","Servi col pane."] },
+  p3: { s:"pra", n:"Pasta integrale al ragù di tacchino", k:591, p:42, t:30,
+    ing:["80 g pasta integrale","140 g macinato di tacchino","200 g verdure miste","passata di pomodoro","6 g olio EVO"],
+    proc:["Soffriggi le verdure tritate nell'olio per 5 minuti.","Aggiungi il macinato e rosolalo finché cambia colore.","Versa la passata, sala e cuoci a fuoco basso 20 minuti.","Lessa la pasta al dente e mantecala nel sugo."] },
+  p4: { s:"pra", n:"Tortellini in brodo con tacchino", k:591, p:47, t:15,
+    ing:["120 g tortellini","130 g fesa di tacchino","brodo vegetale","insalata","8 g olio EVO"],
+    proc:["Porta il brodo a bollore e cuoci i tortellini per il tempo indicato.","Scotta la fesa di tacchino in padella, 3 minuti per lato.","Servi i tortellini nel brodo, il tacchino a fette e l'insalata condita a parte."] },
+  p5: { s:"pra", n:"Bowl di riso, ceci e pollo", k:763, p:58, t:20,
+    ing:["65 g riso","140 g ceci in scatola","120 g petto di pollo","verdure crude miste","8 g olio EVO"],
+    proc:["Lessa il riso e lascialo intiepidire.","Scotta il pollo a cubetti in padella.","Componi la bowl a settori: riso, ceci sciacquati, pollo, verdure crude.","Condisci con olio, limone e spezie."] },
+  p6: { s:"pra", n:"Manzo e patate al forno", k:483, p:40, t:40,
+    ing:["130 g manzo magro","260 g patate","insalata","8 g olio EVO","rosmarino"],
+    proc:["Taglia le patate a spicchi, condiscile con metà olio e rosmarino, inforna a 200° per 30 minuti.","Scotta il manzo in padella rovente, 3 minuti per lato per una cottura media.","Fallo riposare due minuti prima di tagliarlo. Servi con le patate e l'insalata."] },
+  p7: { s:"pra", n:"Frittata di albumi e verdure con pane", k:520, p:44, t:15,
+    ing:["2 uova","150 g albume","200 g verdure di stagione","70 g pane integrale","8 g olio EVO"],
+    proc:["Salta le verdure in padella con l'olio finché sono morbide.","Sbatti uova e albume con sale e pepe e versali sopra.","Cuoci a fuoco basso coperto 6-7 minuti, poi gira e completa. Servi col pane."] },
+  p8: { s:"pra", n:"Vellutata di lenticchie e crostini", k:545, p:38, t:30,
+    ing:["200 g lenticchie cotte","100 g petto di pollo","carota, sedano, cipolla","50 g pane integrale","8 g olio EVO"],
+    proc:["Soffriggi le verdure tritate, aggiungi le lenticchie e copri di brodo.","Cuoci 15 minuti e frulla parzialmente, lasciando qualche lenticchia intera.","Scotta il pollo a striscioline e aggiungilo alla fine, col pane tostato a crostini."] },
+  p9: { s:"pra", n:"Pasto libero", k:600, p:25, t:0,
+    ing:["Quello che vuoi, indicativamente 600 kcal"],
+    proc:["Una pizza, un piatto di pasta al ristorante, quello che ti va.","Mangialo con calma e fermati quando sei sazia. È dentro i conti del piano: non è uno sgarro, è pianificato."] },
+  p10:{ s:"pra", n:"Wrap di pollo e verdure", k:560, p:46, t:15,
+    ing:["1 piadina integrale (80 g)","130 g petto di pollo","verdure grigliate","60 g yogurt greco","erbe, limone"],
+    proc:["Griglia il pollo a strisce con sale e paprika.","Mescola yogurt, limone ed erbe per la salsa.","Farcisci la piadina scaldata con salsa, pollo e verdure e arrotola stretto."] },
+
+  /* ---------------- SPUNTINI ---------------- */
+  s1: { s:"spu", n:"Skyr, mela e mandorle", k:246, p:19, t:1, ing:["150 g skyr","1 mela","10 g mandorle"], proc:[] },
+  s2: { s:"spu", n:"Yogurt greco e pera", k:197, p:18, t:1, ing:["170 g yogurt greco 0%","1 pera"], proc:[] },
+  s3: { s:"spu", n:"Yogurt greco alla cannella", k:118, p:21, t:1, ing:["200 g yogurt greco 0%","cannella"], proc:[] },
+  s4: { s:"spu", n:"Skyr e miele", k:138, p:19, t:1, ing:["170 g skyr","10 g miele"], proc:[] },
+  s5: { s:"spu", n:"Frutta di stagione", k:97, p:1, t:1, ing:["1 pera o 2 albicocche o 200 g di anguria"], proc:[] },
+  s6: { s:"spu", n:"Ricotta e frutti di bosco", k:210, p:15, t:2, ing:["120 g ricotta","100 g frutti di bosco","cannella"], proc:[] },
+  s7: { s:"spu", n:"Cioccolato fondente e yogurt", k:280, p:20, t:1, ing:["150 g yogurt greco 0%","25 g cioccolato fondente 70%"], proc:["Lo spuntino della fase luteale: la voglia di dolce pianificata invece che repressa."] },
+
+  /* ---------------- CENE ---------------- */
+  e1: { s:"cen", n:"Frittata di spinaci con pane", k:407, p:30, t:15,
+    ing:["1 uovo","150 g albume","150 g spinaci","70 g pane integrale","insalata","8 g olio EVO"],
+    proc:["Fai appassire gli spinaci in padella con l'olio e uno spicchio d'aglio.","Sbatti uovo e albume, versa sugli spinaci e cuoci a fuoco basso.","Servi con pane e insalata."] },
+  e2: { s:"cen", n:"Salmone al forno con patate", k:610, p:39, t:35,
+    ing:["150 g salmone","230 g patate","200 g broccoli","8 g olio EVO","limone"],
+    proc:["Taglia le patate a cubetti e infornale a 200° per 20 minuti.","Aggiungi il salmone nella stessa teglia e cuoci altri 12-14 minuti.","Cuoci i broccoli al vapore 8 minuti e condisci tutto con olio e limone."] },
+  e3: { s:"cen", n:"Merluzzo e patate dolci", k:459, p:41, t:30,
+    ing:["200 g merluzzo","220 g patate dolci","insalata mista","10 g olio EVO","limone, prezzemolo"],
+    proc:["Inforna le patate dolci a cubetti a 200° per 25 minuti.","Cuoci il merluzzo al vapore o in padella coperta, 8-10 minuti.","Condisci con olio, limone e prezzemolo e servi con l'insalata."] },
+  e4: { s:"cen", n:"Uova strapazzate e verdure grigliate", k:418, p:32, t:15,
+    ing:["2 uova","150 g albume","60 g pane integrale","200 g verdure da grigliare","8 g olio EVO"],
+    proc:["Griglia le verdure a fette su una piastra rovente.","Strapazza uova e albume a fuoco basso, mescolando: restano cremose.","Servi con pane tostato."] },
+  e5: { s:"cen", n:"Zuppa di lenticchie con pollo", k:614, p:63, t:30,
+    ing:["200 g lenticchie cotte","120 g petto di pollo","60 g pane integrale","150 g verdure","limone"],
+    proc:["Prepara un soffritto leggero, aggiungi le verdure a cubetti e le lenticchie.","Copri di brodo e cuoci 15 minuti.","Aggiungi il pollo a striscioline negli ultimi 5 minuti.","Spremi limone prima di servire: aiuta l'assorbimento del ferro."] },
+  e6: { s:"cen", n:"Pizza margherita", k:621, p:25, t:0,
+    ing:["1 pizza margherita"],
+    proc:["Il pasto libero del venerdì. Senza sensi di colpa: è dentro i conti."] },
+  e7: { s:"cen", n:"Pollo, patate e verdure", k:614, p:66, t:35,
+    ing:["180 g petto di pollo","200 g patate","300 g verdure miste","10 g olio EVO"],
+    proc:["Inforna le patate a spicchi a 200° per 30 minuti.","Cuoci il pollo in padella o al forno insieme alle patate negli ultimi 15 minuti.","Completa con le verdure al vapore condite con olio e limone."] },
+  e8: { s:"cen", n:"Insalata di ceci, feta e verdure", k:520, p:28, t:10,
+    ing:["200 g ceci in scatola","60 g feta","pomodori, cetrioli, cipolla rossa","50 g pane integrale","8 g olio EVO"],
+    proc:["Sciacqua i ceci e uniscili alle verdure tagliate a cubetti.","Sbriciola sopra la feta.","Condisci con olio, origano e abbondante limone."] },
+  e9: { s:"cen", n:"Orata al cartoccio con verdure", k:480, p:42, t:30,
+    ing:["200 g orata o branzino","250 g patate","verdure di stagione","10 g olio EVO","limone, erbe"],
+    proc:["Disponi il pesce su un foglio di carta forno con le verdure a fettine sottili.","Condisci con olio, limone, erbe e chiudi il cartoccio sigillando bene.","Inforna a 200° per 20-25 minuti. Apri il cartoccio a tavola."] },
+  e10:{ s:"cen", n:"Tacchino alla piastra con insalata ricca", k:450, p:48, t:15,
+    ing:["170 g fesa di tacchino","insalata mista abbondante","30 g grana","1 mela verde","8 g olio EVO"],
+    proc:["Scotta la fesa sulla piastra rovente, 3 minuti per lato.","Componi l'insalata con la mela a fettine e le scaglie di grana.","Condisci con olio, aceto balsamico e pepe."] }
+};
+
+/* struttura della settimana: id dei pasti previsti (0=domenica) */
+const DAYPLAN = {
+  1:{col:"c1",pra:"p1",spu:"s1",cen:"e1"},
+  2:{col:"c2",pra:"p2",spu:"s2",cen:"e2"},
+  3:{col:"c3",pra:"p3",spu:"s3",cen:"e3"},
+  4:{col:"c7",pra:"p4",spu:"s1",cen:"e4"},
+  5:{col:"c4",pra:"p5",spu:"s4",cen:"e6"},
+  6:{col:"c5",pra:"p6",spu:"s3",cen:"e5"},
+  0:{col:"c6",pra:"p9",spu:"s5",cen:"e7"}
+};
+
+const SLOTNAME = {col:"Colazione", pra:"Pranzo", spu:"Spuntino", cen:"Cena"};
+
+/* ingredienti → reparto, per la lista della spesa */
+const AISLE = [
+  [/pollo|tacchino|manzo|macinato/i, "Carne"],
+  [/salmone|merluzzo|tonno|orata|branzino/i, "Pesce"],
+  [/yogurt|skyr|ricotta|grana|feta|latte|uov|albume/i, "Frigo e uova"],
+  [/lenticchi|ceci|borlotti|fagioli/i, "Legumi"],
+  [/pane|avena|riso|pasta|tortellini|piadina|cornetto/i, "Pane e cereali"],
+  [/zucchin|spinaci|broccoli|insalata|pomodor|verdur|patate|cetrioli|cipolla|carota|sedano|avocado/i, "Frutta e verdura"],
+  [/banana|mela|pera|frutti di bosco|limone|albicocche|anguria/i, "Frutta e verdura"],
+  [/olio|mandorle|noci|burro d'arachidi|cioccolato|miele/i, "Dispensa"]
+];
+
+</script>
+<script>
+/* ============================================================
+   LOGICA APP
+   ============================================================ */
+const KEY = "pianoAndrea_v1";
+const PHASE2_START = "2026-09-07";
+const DAYS = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
+const MONTHS = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+
+let st = load();
+let cur = new Date(); cur.setHours(12,0,0,0);
+let view = "oggi";
+
+function load(){
+  try{ const r = localStorage.getItem(KEY); if(r) return JSON.parse(r); }catch(e){}
+  return { cycleStart:null, cycleLen:28, done:{}, log:{}, meals:{}, meas:[], phaseOverride:null };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){ toast("Salvataggio non riuscito"); } }
+function k(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function parseD(s){ const p=s.split("-"); const d=new Date(+p[0],+p[1]-1,+p[2]); d.setHours(12,0,0,0); return d; }
+function dayRec(key){ if(!st.done[key]) st.done[key]={ex:{},mob:{},steps:false}; const r=st.done[key];
+  if(!r.ex)r.ex={}; if(!r.mob)r.mob={}; return r; }
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._x); t._x=setTimeout(()=>t.classList.remove("on"),1900); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------------- ciclo ---------------- */
+const PHASES = {
+  mes:{n:"Fase mestruale",  cls:"pill-a", kcal:1550, adv:"Energia bassa e ferro in calo. Tieni la seduta ma taglia il volume del 20–30%: due giri invece di tre. Se stai male, sostituisci con una camminata — il movimento leggero riduce i crampi, non li peggiora."},
+  fol:{n:"Fase follicolare",cls:"pill-g", kcal:1550, adv:"La finestra migliore del mese: recuperi bene e tolleri più carico. È qui che alzi i pesi, provi il gradino successivo dei push-up e aggiungi il quarto giro."},
+  ovu:{n:"Fase ovulatoria", cls:"pill-b", kcal:1650, adv:"Picco di forza, ma anche picco di lassità dei legamenti. Approfitta della forza sui movimenti controllati e togli i salti: negli squat fai la versione normale e negli affondi cura l'atterraggio."},
+  lut:{n:"Fase luteale",    cls:"pill-p", kcal:1800, adv:"Mezzo grado di temperatura in più rende tutto più faticoso: mantieni la frequenza ma non aspettarti record. Le calorie salgono a 1.800, non è un cedimento. Sulla bilancia stai guardando acqua, ignorala."}
+};
+function cyc(d){
+  if(!st.cycleStart) return {known:false, kcal:1650, n:"Ciclo non impostato", cls:"pill-b", day:null,
+    adv:"Imposta il primo giorno dell'ultimo ciclo nella scheda Progressi e l'app adatterà calorie e allenamenti alle fasi. Se prendi la pillola o hai un ciclo irregolare puoi lasciar perdere: usa l'autoregolazione, cioè senti il carico al primo esercizio e aggiusta in base a come esce."};
+  const len = st.cycleLen||28;
+  const diff = Math.round((d - parseD(st.cycleStart))/86400000);
+  const day = ((diff % len)+len)%len + 1;
+  let p = day<=5 ? "mes" : day<=12 ? "fol" : day<=16 ? "ovu" : "lut";
+  return Object.assign({known:true, day:day, len:len, key:p}, PHASES[p]);
+}
+function progPhase(d){ if(st.phaseOverride) return st.phaseOverride; return d >= parseD(PHASE2_START) ? 2 : 1; }
+
+/* ---------------- disegno esercizi ---------------- */
+function fig(ex, w){
+  const P = w==="b" ? ex.b : ex.a;
+  const L=(a,b,c)=> a&&b ? `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}"/>` : "";
+  let pr = "", eq = "";
+  (ex.props||[]).forEach(o=>{
+    if(o[0]==="line") pr += `<line x1="${o[1]}" y1="${o[2]}" x2="${o[3]}" y2="${o[4]}" stroke="#c3bbb1" stroke-width="5"/>`;
+    if(o[0]==="rect") pr += `<rect x="${o[1]}" y="${o[2]}" width="${o[3]}" height="${o[4]}" rx="3" fill="#d9d2c8"/>`;
+    if(o[0]==="circ") pr += `<circle cx="${o[1]}" cy="${o[2]}" r="${o[3]}" fill="none" stroke="#c3bbb1" stroke-width="4"/>`;
+    if(o[0]==="db")   eq += `<g fill="#8e8880"><rect x="${o[1]-7}" y="${o[2]-2}" width="14" height="4" rx="2"/><rect x="${o[1]-10}" y="${o[2]-5}" width="5" height="10" rx="2"/><rect x="${o[1]+5}" y="${o[2]-5}" width="5" height="10" rx="2"/></g>`;
+    if(o[0]==="bar")  eq += `<g fill="#8e8880"><rect x="${o[1]-30}" y="${o[2]-2}" width="60" height="4" rx="2"/><rect x="${o[1]-34}" y="${o[2]-9}" width="6" height="18" rx="2"/><rect x="${o[1]+28}" y="${o[2]-9}" width="6" height="18" rx="2"/></g>`;
+  });
+  const far = "#a9a29a", near = "#1b1a18";
+  return `<svg viewBox="0 0 200 160" role="img" aria-label="${esc(ex.n)}">
+    <g stroke-linecap="round" stroke-width="4.5" fill="none">${pr}
+      ${L(P.n,P.e2,far)}${L(P.e2,P.w2,far)}${L(P.p,P.k2,far)}${L(P.k2,P.f2,far)}
+      <line x1="${P.n[0]}" y1="${P.n[1]}" x2="${P.p[0]}" y2="${P.p[1]}" stroke="${near}" stroke-width="6"/>
+      ${L(P.n,P.e,near)}${L(P.e,P.w,near)}${L(P.p,P.k,near)}${L(P.k,P.f,near)}
+      <circle cx="${P.h[0]}" cy="${P.h[1]}" r="9" fill="#faf8f5" stroke="${near}" stroke-width="4.5"/>
+      ${eq}
+    </g></svg>`;
+}
+
+/* ---------------- vista OGGI ---------------- */
+function renderOggi(){
+  const key = k(cur), dow = cur.getDay(), c = cyc(cur), ph = progPhase(cur), plan = WEEK[dow], rec = dayRec(key);
+  let h = "";
+
+  h += `<div class="card" style="border-color:${c.known?"var(--line)":"var(--accent)"}">
+    <div class="row"><span class="pill ${c.cls}">${esc(c.n)}${c.day?" · giorno "+c.day:""}</span>
+    <span class="xs"><b style="color:var(--ink);font-size:14px">${c.kcal}</b> kcal oggi</span></div>
+    <div class="sm muted" style="margin-top:9px">${esc(c.adv)}</div></div>`;
+
+  if(plan.type === "work"){
+    const wid = (ph===1?"gym":"home") + plan.slot;
+    const W = WORKOUTS[wid], tot = W.items.length;
+    let done = W.items.filter(it=>rec.ex[it[0]]).length;
+    h += `<div class="sec-t">Allenamento ${plan.slot} · ${ph===1?"palestra":"casa"}</div>
+      <div class="card"><div class="row"><h3 style="font-size:18px">${esc(W.t)}</h3>
+      <span class="xs">${done}/${tot}</span></div>
+      <div class="pbar"><i style="width:${Math.round(done/tot*100)}%"></i></div>
+      <div class="xs" style="margin-top:10px">${esc(W.note)}</div>`;
+    if(c.key==="ovu" && W.items.some(i=>i[0]==="squat"||i[0]==="affondi"))
+      h += `<div class="callout p" style="margin-bottom:2px"><b>Sei nella finestra ovulatoria.</b> Niente salti oggi: squat normali al posto degli squat jump, e negli affondi appoggia il piede invece di rimbalzare.</div>`;
+    if(c.key==="mes")
+      h += `<div class="callout" style="margin-bottom:2px"><b>Fase mestruale.</b> Fai due giri invece di tre. Se oggi non ce la fai, una camminata vale più di una seduta saltata per sensi di colpa.</div>`;
+    h += `<div style="margin-top:6px">` + W.items.map(it=>exRow(it[0],it[1],key,rec,ph)).join("") + `</div></div>`;
+  } else if(plan.type === "zona2"){
+    h += `<div class="sec-t">Cardio</div><div class="card">
+      <h3 style="font-size:18px">Zona 2 · 30–40 minuti</h3>
+      <div class="sm muted" style="margin-top:7px">Camminata veloce, bici o corsa lenta. Il criterio è uno solo: devi riuscire a parlare mentre lo fai. Se non riesci a finire una frase stai andando troppo forte — e la Zona 2 fatta troppo forte non è più Zona 2.</div>
+      ${chk("steps", rec.steps, "Fatto")}</div>`;
+  } else if(plan.type === "steps"){
+    h += `<div class="sec-t">Giorno di scarico attivo</div><div class="card">
+      <h3 style="font-size:18px">8.000–10.000 passi</h3>
+      <div class="sm muted" style="margin-top:7px">Nessun allenamento strutturato oggi. I passi non sono il ripiego: tre sedute da mezz'ora bruciano circa 900 kcal a settimana, camminare 9.000 passi al giorno invece di 4.000 ne brucia 1.400. Il grasso si perde soprattutto qui.</div>
+      ${chk("steps", rec.steps, "Obiettivo raggiunto")}</div>`;
+  } else {
+    h += `<div class="sec-t">Riposo</div><div class="card">
+      <h3 style="font-size:18px">Giorno di recupero</h3>
+      <div class="sm muted" style="margin-top:7px">Solo i cinque minuti di mobilità, se ti va. Il recupero è parte del piano, non una pausa dal piano: è mentre riposi che il corpo incassa il lavoro delle sedute.</div></div>`;
+  }
+
+  const mdone = MOBILITY.filter((m,i)=>rec.mob[i]).length;
+  h += `<div class="sec-t">Mobilità spalle · 5 minuti, tutti i giorni</div>
+    <div class="card"><div class="row"><span class="sm"><b>${mdone}/${MOBILITY.length}</b> completati</span>
+    <button class="btn sec" style="padding:7px 12px;font-size:12.5px" onclick="allMob()">${mdone===MOBILITY.length?"Azzera":"Segna tutti"}</button></div>
+    <div class="pbar"><i style="width:${Math.round(mdone/MOBILITY.length*100)}%"></i></div>
+    <div style="margin-top:6px">` +
+    MOBILITY.map((m,i)=>exRow(m[0],m[1],key,rec,ph,i)).join("") + `</div></div>`;
+
+  if(plan.type==="work") h += `<div class="card" style="text-align:center">${chk("steps", rec.steps, "Ho fatto almeno 8.000 passi oggi")}</div>`;
+
+  document.getElementById("v-oggi").innerHTML = h;
+}
+
+function chk(id,on,label){
+  return `<div class="exhead" style="padding-top:13px;cursor:pointer" onclick="tglSteps()">
+    <span class="cb ${on?"on":""}"><svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg></span>
+    <span class="exname"><b style="${on?"opacity:.5;text-decoration:line-through":""}">${esc(label)}</b></span></div>`;
+}
+
+function exRow(id, dose, key, rec, ph, mobIdx){
+  const ex = EX[id]; if(!ex) return "";
+  const isMob = mobIdx!==undefined;
+  const on = isMob ? !!rec.mob[mobIdx] : !!rec.ex[id];
+  const lg = (st.log[key]||{})[id] || {};
+  const prev = prevLog(id, key);
+  const logBox = isMob ? "" : `<div class="logrow">
+      <input placeholder="${ph===1?"kg":"giri"}" value="${esc(lg.w||"")}" oninput="setLog('${id}','w',this.value)">
+      <input placeholder="ripetizioni" value="${esc(lg.r||"")}" oninput="setLog('${id}','r',this.value)">
+    </div>${prev?`<div class="prev">Ultima volta (${prev.when}): ${esc(prev.txt)}</div>`:`<div class="prev">Segna qui cosa hai fatto: è l'unico modo per sapere se stai progredendo.</div>`}`;
+  return `<div class="exr ${on?"done":""}" id="row-${id}${isMob?"-m":""}">
+    <div class="exhead">
+      <span class="cb ${on?"on":""}" onclick="tgl('${id}',${isMob?mobIdx:-1})"><svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg></span>
+      <span class="exname" onclick="opn('${id}${isMob?"-m":""}')"><b>${esc(ex.n)}</b></span>
+      <span class="exdose" onclick="opn('${id}${isMob?"-m":""}')">${esc(dose)}</span>
+      <span class="chev" onclick="opn('${id}${isMob?"-m":""}')">▾</span>
+    </div>
+    <div class="exbody">
+      <figure><div id="fg-${id}${isMob?"-m":""}">${fig(ex,"a")}</div>
+        <div class="figcap">
+          <button class="on" onclick="swf(this,'${id}${isMob?"-m":""}','${id}','a')">Partenza</button>
+          <button onclick="swf(this,'${id}${isMob?"-m":""}','${id}','b')">Arrivo</button>
+        </div></figure>
+      <div class="sm">${esc(ex.cue)}</div>
+      <ul class="errl">${ex.err.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>
+      ${logBox}
+      <a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent("come fare "+ex.n+" tecnica")}">▶ Guarda il video su YouTube</a>
+    </div></div>`;
+}
+function prevLog(id, key){
+  const ks = Object.keys(st.log).filter(x=>x<key && st.log[x][id] && (st.log[x][id].w||st.log[x][id].r)).sort();
+  if(!ks.length) return null;
+  const kk = ks[ks.length-1], v = st.log[kk][id], d = parseD(kk);
+  return { when: d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3), txt: [v.w,v.r].filter(Boolean).join(" × ") };
+}
+function tgl(id, mobIdx){
+  const rec = dayRec(k(cur));
+  if(mobIdx>=0) rec.mob[mobIdx] = !rec.mob[mobIdx]; else rec.ex[id] = !rec.ex[id];
+  save(); renderOggi();
+}
+function tglSteps(){ const r=dayRec(k(cur)); r.steps=!r.steps; save(); renderOggi(); }
+function allMob(){ const r=dayRec(k(cur)); const all=MOBILITY.every((m,i)=>r.mob[i]);
+  MOBILITY.forEach((m,i)=>r.mob[i]=!all); save(); renderOggi(); }
+function opn(rid){ const el=document.getElementById("row-"+rid); if(el) el.classList.toggle("open"); }
+function swf(btn, rid, exid, w){
+  btn.parentNode.querySelectorAll("button").forEach(b=>b.classList.remove("on")); btn.classList.add("on");
+  document.getElementById("fg-"+rid).innerHTML = fig(EX[exid], w);
+}
+function setLog(id, f, v){
+  const key=k(cur); if(!st.log[key]) st.log[key]={}; if(!st.log[key][id]) st.log[key][id]={};
+  st.log[key][id][f]=v; save();
+}
+
+/* ---------------- vista CIBO ---------------- */
+function dayMeals(key, dow){ return Object.assign({}, DAYPLAN[dow], st.meals[key]||{}); }
+function renderCibo(){
+  const key=k(cur), dow=cur.getDay(), c=cyc(cur), sel=dayMeals(key,dow);
+  const ids=["col","pra","spu","cen"];
+  let tk=0, tp=0; ids.forEach(s=>{ const m=MEALS[sel[s]]; if(m){tk+=m.k; tp+=m.p;} });
+  const diff = tk - c.kcal;
+  let h = `<div class="card"><div class="row">
+      <div><div class="xs">Totale di oggi</div><div style="font-size:26px;font-weight:800;line-height:1.1">${tk} <span style="font-size:14px;font-weight:600" class="muted">kcal</span></div></div>
+      <div style="text-align:right"><div class="xs">Proteine</div><div style="font-size:26px;font-weight:800;line-height:1.1">${tp} <span style="font-size:14px;font-weight:600" class="muted">g</span></div></div></div>
+    <div class="pbar"><i style="width:${Math.min(100,Math.round(tk/c.kcal*100))}%;background:${Math.abs(diff)<130?"var(--green)":"var(--accent)"}"></i></div>
+    <div class="xs" style="margin-top:8px">Obiettivo di oggi <b style="color:var(--ink)">${c.kcal} kcal</b> · ${c.known?esc(c.n).toLowerCase():"nessuna fase impostata"}${Math.abs(diff)<130?" — sei in linea.":(diff>0?` — sei ${diff} kcal sopra. Va bene se compensi nei prossimi giorni: conta la media della settimana.`:` — sei ${-diff} kcal sotto. Se hai fame, aggiungi uno spuntino.`)}</div></div>`;
+
+  if(c.key==="lut") h += `<div class="callout p"><b>Fase luteale: le calorie salgono a 1.800.</b> L'appetito in più è fisiologia misurata, non mancanza di disciplina — ed è la ragione per cui le diete a calorie fisse falliscono. Aggiungi lo spuntino extra: <b>Cioccolato fondente e yogurt</b>, lo trovi tra le alternative dello spuntino.</div>`;
+  if(c.key==="fol"||c.key==="mes") h += `<div class="callout g"><b>Calorie a 1.550 in questa fase.</b> È il momento in cui il deficit costa poco: l'appetito è basso e il corpo collabora. Se uno spuntino ti sembra di troppo, saltalo pure.</div>`;
+
+  ids.forEach(s=>{
+    const m = MEALS[sel[s]]; if(!m) return;
+    h += `<div class="mcard" id="mc-${s}">
+      <div class="mhead" onclick="opm('${s}')">
+        <div><div class="mslot">${SLOTNAME[s]}</div><div class="mname">${esc(m.n)}</div></div>
+        <div class="mmac">${m.k} kcal<br>${m.p} g prot${m.t?`<br>${m.t} min`:""}</div>
+      </div>
+      <div class="mbody" style="display:none">
+        <ul class="ingl">${m.ing.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
+        ${m.proc.length?`<div class="mslot" style="margin-bottom:5px">Preparazione</div><ol class="procl">${m.proc.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>`:""}
+      </div>
+      <div class="macts">
+        <button onclick="opm('${s}')">Ricetta</button>
+        <button onclick="opa('${s}')">Cambia piatto</button>
+      </div>
+      <div class="alt" id="alt-${s}" style="display:none">
+        ${Object.keys(MEALS).filter(id=>MEALS[id].s===s).map(id=>{
+          const a=MEALS[id];
+          return `<div class="altitem ${id===sel[s]?"cur":""}" onclick="setMeal('${s}','${id}')">
+            <div><b style="font-size:14px">${esc(a.n)}</b><div class="xs">${a.t?a.t+" min di preparazione":"pronto in un minuto"}</div></div>
+            <div class="mmac">${a.k} kcal<br>${a.p} g</div></div>`;
+        }).join("")}
+      </div></div>`;
+  });
+  h += `<div class="xs" style="margin:14px 0 6px">Le quantità di pasta, riso, avena e pane sono a crudo. I valori hanno un margine di stima del 10%: non serve la precisione al grammo, serve la direzione.</div>`;
+  document.getElementById("v-cibo").innerHTML = h;
+}
+function opm(s){ const b=document.querySelector("#mc-"+s+" .mbody"); b.style.display = b.style.display==="none"?"block":"none"; }
+function opa(s){ const b=document.getElementById("alt-"+s); b.style.display = b.style.display==="none"?"block":"none"; }
+function setMeal(s,id){ const key=k(cur); if(!st.meals[key]) st.meals[key]={}; st.meals[key][s]=id; save(); renderCibo(); toast("Piatto sostituito"); }
+
+/* ---------------- vista PROGRESSI ---------------- */
+function renderProg(){
+  const ms = (st.meas||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
+  let h = `<div class="sec-t">Il tuo ciclo</div><div class="card">
+    <div class="xs" style="margin-bottom:11px">Inserisci il primo giorno dell'ultimo ciclo: l'app calcola la fase e adatta calorie e allenamenti. Se prendi la pillola o hai un ciclo irregolare, lascia questo campo vuoto e usa l'autoregolazione.</div>
+    <div class="g2">
+      <div class="f"><label>Primo giorno</label><input type="date" id="csd" value="${st.cycleStart||""}"></div>
+      <div class="f"><label>Durata (giorni)</label><input type="number" id="cln" min="20" max="45" value="${st.cycleLen||28}"></div>
+    </div>
+    <button class="btn wide" onclick="saveCyc()">Salva</button></div>`;
+
+  h += `<div class="sec-t">Misure</div><div class="card">
+    <div class="xs" style="margin-bottom:11px">Girovita e fianchi ogni due settimane, con un metro da sarta. Sono le misure che raccontano meglio quello che cerchi: scendono spesso anche quando il peso è fermo. Il peso è facoltativo — se non hai la bilancia, lascialo vuoto.</div>
+    <div class="f"><label>Data</label><input type="date" id="md" value="${k(new Date())}"></div>
+    <div class="g2">
+      <div class="f"><label>Girovita (cm)</label><input type="number" step="0.5" id="mw" inputmode="decimal"></div>
+      <div class="f"><label>Fianchi (cm)</label><input type="number" step="0.5" id="mh" inputmode="decimal"></div>
+    </div>
+    <div class="f"><label>Peso (kg) — facoltativo</label><input type="number" step="0.1" id="mp" inputmode="decimal"></div>
+    <button class="btn wide" onclick="addMeas()">Aggiungi misura</button></div>`;
+
+  if(ms.length>=2) h += `<div class="card">${chart(ms)}</div>`;
+  else h += `<div class="callout"><b>Servono almeno due misurazioni</b> perché compaia il grafico. Fai la prima oggi: è il tuo punto zero, e tra dodici settimane sarà la cosa più soddisfacente da guardare.</div>`;
+
+  if(ms.length) h += `<div class="card" style="padding-top:8px"><table><thead><tr><th>Data</th><th class="n">Vita</th><th class="n">Fianchi</th><th class="n">Peso</th><th></th></tr></thead><tbody>` +
+    ms.slice().reverse().map((m,i)=>{ const d=parseD(m.d);
+      return `<tr><td>${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}</td><td class="n">${m.w?m.w+" cm":"—"}</td><td class="n">${m.h?m.h+" cm":"—"}</td><td class="n">${m.p?m.p+" kg":"—"}</td>
+      <td class="n"><button onclick="delMeas('${m.d}')" style="color:var(--muted);padding:0 4px">✕</button></td></tr>`;
+    }).join("") + `</tbody></table></div>`;
+
+  h += `<div class="sec-t">I tuoi dati</div>
+    <div class="callout"><b>Attenzione, leggi questo.</b> Tutto quello che segni resta salvato nella memoria del browser di <em>questo</em> dispositivo. Non passa da nessun server — nessuno lo vede, nemmeno chi ha scritto l'app. Ma questo vuol dire due cose: il telefono e il computer <b>non sono collegati</b> tra loro, e se cancelli i dati di navigazione del browser i progressi spariscono. Esporta un backup ogni tanto, e usa un solo dispositivo come quello "ufficiale".</div>
+    <div class="g2"><button class="btn sec" onclick="expData()">Esporta backup</button>
+    <button class="btn sec" onclick="document.getElementById('imp').click()">Importa backup</button></div>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="impData(this)">
+    <button class="btn sec wide" style="margin-top:10px;color:#a33" onclick="wipe()">Cancella tutti i dati</button>`;
+  document.getElementById("v-prog").innerHTML = h;
+}
+function saveCyc(){
+  const v=document.getElementById("csd").value, l=+document.getElementById("cln").value;
+  st.cycleStart = v||null; st.cycleLen = (l>=20&&l<=45)?l:28; save(); render(); toast(v?"Ciclo impostato":"Tracciamento ciclo disattivato");
+}
+function addMeas(){
+  const d=document.getElementById("md").value; if(!d) return toast("Manca la data");
+  const w=parseFloat(document.getElementById("mw").value), h=parseFloat(document.getElementById("mh").value), p=parseFloat(document.getElementById("mp").value);
+  if(isNaN(w)&&isNaN(h)&&isNaN(p)) return toast("Inserisci almeno una misura");
+  st.meas = (st.meas||[]).filter(m=>m.d!==d);
+  st.meas.push({d:d, w:isNaN(w)?null:w, h:isNaN(h)?null:h, p:isNaN(p)?null:p});
+  save(); renderProg(); toast("Misura salvata");
+}
+function delMeas(d){ st.meas = st.meas.filter(m=>m.d!==d); save(); renderProg(); }
+function chart(ms){
+  const W=320,H=176,pad=34;
+  const series=[["w","Girovita","#b0441c"],["h","Fianchi","#2b5580"],["p","Peso","#2f6b4f"]].filter(s=>ms.filter(m=>m[s[0]]!=null).length>=2);
+  if(!series.length) return `<div class="xs">Servono almeno due valori della stessa misura per disegnare il grafico.</div>`;
+  const all=[]; series.forEach(s=>ms.forEach(m=>{ if(m[s[0]]!=null) all.push(m[s[0]]); }));
+  let lo=Math.min.apply(null,all), hi=Math.max.apply(null,all); const sp=(hi-lo)||4; lo-=sp*.25; hi+=sp*.25;
+  const t0=parseD(ms[0].d).getTime(), t1=parseD(ms[ms.length-1].d).getTime(), td=(t1-t0)||1;
+  const X=d=>pad+(parseD(d).getTime()-t0)/td*(W-pad-12);
+  const Y=v=>H-24-(v-lo)/(hi-lo)*(H-24-22);
+  let g=`<svg class="chart" viewBox="0 0 ${W} ${H}">`;
+  [0,.5,1].forEach(f=>{ const y=Y(lo+(hi-lo)*f);
+    g+=`<line x1="${pad}" y1="${y}" x2="${W-8}" y2="${y}" stroke="#ece7e0" stroke-width="1"/><text x="3" y="${y+3.5}" font-size="9.5" fill="#9b948c">${(lo+(hi-lo)*f).toFixed(0)}</text>`; });
+  series.forEach(s=>{
+    const pts=ms.filter(m=>m[s[0]]!=null);
+    g+=`<polyline fill="none" stroke="${s[2]}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(m=>X(m.d).toFixed(1)+","+Y(m[s[0]]).toFixed(1)).join(" ")}"/>`;
+    pts.forEach(m=>g+=`<circle cx="${X(m.d).toFixed(1)}" cy="${Y(m[s[0]]).toFixed(1)}" r="3.1" fill="#fff" stroke="${s[2]}" stroke-width="2"/>`);
+  });
+  g+=`</svg><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px">`+
+    series.map(s=>`<span class="xs"><span style="display:inline-block;width:9px;height:9px;border-radius:9px;background:${s[2]};margin-right:5px"></span>${s[1]}</span>`).join("")+`</div>`;
+  return g;
+}
+function expData(){
+  const b=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(b);
+  a.download="piano-backup-"+k(new Date())+".json"; a.click(); toast("Backup scaricato");
+}
+function impData(inp){
+  const f=inp.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d||typeof d!=="object") throw 0;
+    st=Object.assign({cycleStart:null,cycleLen:28,done:{},log:{},meals:{},meas:[],phaseOverride:null},d);
+    save(); render(); toast("Backup importato"); }catch(e){ toast("File non valido"); } };
+  r.readAsText(f); inp.value="";
+}
+function wipe(){ if(confirm("Cancellare tutti i dati salvati? L'operazione non è reversibile.")){ localStorage.removeItem(KEY); st=load(); render(); toast("Dati cancellati"); } }
+
+/* ---------------- vista INFO ---------------- */
+function shopping(){
+  const bag={};
+  for(let i=0;i<7;i++){ const d=new Date(cur); d.setDate(d.getDate()+i);
+    const sel=dayMeals(k(d), d.getDay());
+    ["col","pra","spu","cen"].forEach(s=>{ const m=MEALS[sel[s]]; if(!m) return;
+      m.ing.forEach(ing=>{ let a="Altro"; for(const[re,name] of AISLE){ if(re.test(ing)){a=name;break;} }
+        (bag[a]=bag[a]||new Set()).add(ing); }); }); }
+  return Object.keys(bag).map(a=>`<div style="margin-bottom:12px"><div class="mslot" style="margin-bottom:4px">${a}</div>
+    <ul class="ingl">${[...bag[a]].map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`).join("");
+}
+function renderInfo(){
+  const ph=progPhase(cur);
+  let h = `<div class="sec-t">Come funziona</div>
+  <div class="card"><div class="sm">Sei nella <b>Fase ${ph}</b> del programma: ${ph===1?"allenamenti in palestra, fino al 6 settembre.":"allenamenti a casa, con tappetino, sedia e zaino carico."} L'app cambia da sola le schede il 7 settembre.</div>
+  <div class="g2" style="margin-top:11px">
+    <button class="btn sec" onclick="setPh(1)" style="${ph===1?"background:var(--ink);color:#fff":""}">Fase 1 · palestra</button>
+    <button class="btn sec" onclick="setPh(2)" style="${ph===2?"background:var(--ink);color:#fff":""}">Fase 2 · casa</button></div></div>
+
+  <details open><summary>La strategia in due fasi</summary><div class="dc">
+    <div class="sm"><b>Fase 1 — fino al 6 settembre.</b> Hai bilancieri, macchine e cavi: usali per imparare i movimenti con carico vero e per il face pull, che a casa senza attrezzi non si replica.</div>
+    <div class="sm" style="margin-top:9px"><b>Fase 2 — dal 7 settembre.</b> Due bottiglie da 1,5 L sono 3 kg: come carico non bastano, e va bene così. A casa la progressione non passa dai chili ma da leve più lunghe, appoggi su una gamba sola, discese rallentate e giri in più.</div>
+    <div class="callout g" style="margin-bottom:0"><b>L'unica cosa da comprare: elastici a fasce, 25–30 €.</b> Sbloccano tutte le trazioni orizzontali, che sono esattamente i movimenti di cui hanno bisogno le tue spalle. In alternativa gratis: uno zaino con 8–12 kg di libri.</div></div></details>
+
+  <details><summary>I tuoi numeri</summary><div class="dc">
+    <table><tbody>
+      <tr><td>Mantenimento stimato</td><td class="n"><b>1.950 kcal</b></td></tr>
+      <tr><td>Media obiettivo</td><td class="n"><b>1.650 kcal</b></td></tr>
+      <tr><td>Proteine al giorno</td><td class="n"><b>115–125 g</b></td></tr>
+      <tr><td>Pavimento invalicabile</td><td class="n"><b>1.400 kcal</b></td></tr>
+      <tr><td>Ritmo atteso</td><td class="n"><b>−0,35 kg / sett.</b></td></tr>
+    </tbody></table>
+    <div class="xs" style="margin-top:10px">Stima su 20 anni, 162 cm, 65 kg, donna, con tre allenamenti e camminate quotidiane.</div></div></details>
+
+  <details><summary>"Slim" con struttura ossea robusta</summary><div class="dc">
+    <div class="sm"><b>Quello che non cambia:</b> larghezza delle spalle, polso, gabbia toracica, bacino. È scheletro, e nessun allenamento lo modifica. Chi promette il contrario ti sta vendendo qualcosa.</div>
+    <div class="sm" style="margin-top:9px"><b>Quello che cambia moltissimo:</b> lo strato di grasso sopra, la circonferenza del punto vita e la postura. Sono questi tre — non le ossa — a decidere se una persona legge come slim. Struttura robusta con poco grasso e spalle aperte viene letta come asciutta e atletica; la stessa struttura con qualche chilo in più e le spalle chiuse viene letta come massiccia.</div>
+    <div class="sm" style="margin-top:9px">Per questo il piano usa ripetizioni alte e carichi moderati, molto volume su schiena, core e glutei, poco su spinta e braccia, e tre uscite di cardio. I pesi restano: senza, perdi peso <em>e</em> muscolo insieme, e il risultato è più piccolo ma molle.</div></div></details>
+
+  <details><summary>Il ciclo, fase per fase</summary><div class="dc">
+    <table><thead><tr><th>Fase</th><th>Come cambia il piano</th></tr></thead><tbody>
+    <tr><td><b>Mestruale</b><br><span class="xs">giorni 1–5 · 1.550 kcal</span></td><td class="sm">Volume ridotto del 20–30%. Se stai male, camminata. Occhio al ferro.</td></tr>
+    <tr><td><b>Follicolare</b><br><span class="xs">giorni 6–12 · 1.550 kcal</span></td><td class="sm">La finestra migliore: qui alzi i carichi e provi le progressioni nuove.</td></tr>
+    <tr><td><b>Ovulatoria</b><br><span class="xs">giorni 13–16 · 1.650 kcal</span></td><td class="sm">Picco di forza ma legamenti più lassi: niente salti, cura gli atterraggi.</td></tr>
+    <tr><td><b>Luteale</b><br><span class="xs">giorni 17–28 · 1.800 kcal</span></td><td class="sm">Tutto sembra più faticoso: mantieni la frequenza, non cercare record. Ritenzione idrica di 1–2 kg: ignora la bilancia.</td></tr>
+    </tbody></table>
+    <div class="callout" style="margin-bottom:0"><b>Il segnale da non ignorare.</b> Se il ciclo diventa irregolare o sparisce, fermati e risali con le calorie. Non è un effetto collaterale dell'allenamento: è il corpo che segnala energia insufficiente, e trascinarlo per mesi ha conseguenze sulla densità ossea. È il motivo per cui il pavimento delle 1.400 kcal non è un consiglio ma un limite. Parlane con un medico.</div></div></details>
+
+  <details><summary>Il ferro</summary><div class="dc">
+    <div class="sm">È la carenza più diffusa tra le ragazze che si allenano e passa quasi sempre inosservata: le perdite mestruali si sommano al deficit calorico e il risultato è stanchezza cronica, fiato corto e allenamenti sempre più duri del dovuto — che quasi tutte scambiano per un limite personale.</div>
+    <div class="sm" style="margin-top:9px">Due accortezze che valgono più della quantità: <b>abbina sempre vitamina C</b> al ferro vegetale (limone su legumi e spinaci, pomodoro nell'insalata), e <b>non bere tè o caffè durante i pasti principali</b>, perché lo bloccano. Se dopo 4–6 settimane sei stanca in modo anomalo, chiedi al medico emocromo e ferritina.</div></div></details>
+
+  <details><summary>Le 6 regole alimentari</summary><div class="dc"><table><tbody>
+    <tr><td class="sm"><b>1 · Proteine a ogni pasto.</b> Un palmo di mano, senza pesare niente. L'unica abitudine che da sola cambia la composizione corporea.</td></tr>
+    <tr><td class="sm"><b>2 · Metà piatto di verdura</b> a pranzo e cena. Riempie lo stomaco con 40 calorie invece che con 400.</td></tr>
+    <tr><td class="sm"><b>3 · Zero calorie liquide.</b> Bibite, succhi e alcolici sono calorie che non registri e che non saziano. 2–2,5 litri d'acqua al giorno.</td></tr>
+    <tr><td class="sm"><b>4 · La regola dei tortellini.</b> Non li elimini: li pesi, 110–120 g crudi, con accanto proteine e verdura.</td></tr>
+    <tr><td class="sm"><b>5 · Due pasti liberi, pianificati.</b> Non sgarri: pasti decisi in anticipo e già dentro i conti.</td></tr>
+    <tr><td class="sm"><b>6 · Dormi 7–8 ore.</b> Il moltiplicatore invisibile: con 5 ore hai più fame, meno forza e recuperi peggio.</td></tr>
+  </tbody></table></div></details>
+
+  <details><summary>Lista della spesa · prossimi 7 giorni</summary><div class="dc">
+    <div class="xs" style="margin-bottom:11px">Generata dai piatti che hai effettivamente scelto per i prossimi sette giorni, sostituzioni comprese. Le quantità sono per porzione singola.</div>
+    ${shopping()}
+    <div class="callout g" style="margin-bottom:0"><b>Domenica sera, 40 minuti.</b> Cuoci 600 g di pollo, lessa il riso, taglia e griglia le verdure. Metà della settimana si risolve così, e nei giorni senza tempo non devi scegliere tra cucinare e mangiare male.</div></div></details>
+
+  <details><summary>Le cinque cose da non fare</summary><div class="dc"><table><tbody>
+    <tr><td class="sm"><b>Non scendere sotto 1.400 kcal.</b> È il punto in cui si smonta muscolo insieme al grasso, e il muscolo è ciò che rende il risultato tonico invece che molle.</td></tr>
+    <tr><td class="sm"><b>Non fare addominali per togliere la pancia.</b> Il dimagrimento localizzato non esiste, per nessuno.</td></tr>
+    <tr><td class="sm"><b>Non saltare i giorni storti: falli ridotti.</b> Dieci minuti valgono infinitamente più di zero.</td></tr>
+    <tr><td class="sm"><b>Non cambiare piano prima di quattro settimane.</b> È il modo più elegante per non progredire mai su niente.</td></tr>
+    <tr><td class="sm"><b>Non forzare le spalle per sbloccarle.</b> Range ridotto ripetuto ogni giorno, non un'ora di stretching aggressivo a settimana.</td></tr>
+  </tbody></table></div></details>
+
+  <details><summary>Cosa aspettarsi, onestamente</summary><div class="dc"><table><tbody>
+    <tr><td><b>Sett. 1–2</b></td><td class="sm">Dolori muscolari, sonno migliore, peso che oscilla senza scendere. Normale: il muscolo trattiene acqua e maschera il grasso perso.</td></tr>
+    <tr><td><b>Sett. 3–4</b></td><td class="sm">Carichi e ripetizioni salgono in fretta. Le spalle si aprono, la postura cambia. Primo calo sul girovita.</td></tr>
+    <tr><td><b>Sett. 5–8</b></td><td class="sm">Il peso scende regolare, circa 1,5 kg al mese. Il fiato cambia in modo evidente sulle scale.</td></tr>
+    <tr><td><b>Sett. 9–12</b></td><td class="sm">Cambia la forma, non solo il numero: vita più stretta, gambe più asciutte, linea più definita.</td></tr>
+  </tbody></table></div></details>
+
+  <div class="xs" style="margin:18px 0 8px;line-height:1.6"><b>Nota.</b> Questo piano è costruito su dati generali e sulle informazioni che hai fornito: non sostituisce il parere di un medico o di un professionista dell'esercizio fisico. Se compaiono dolore articolare persistente, vertigini, dolore al petto o affanno anomalo, fermati e senti un medico.</div>`;
+  document.getElementById("v-info").innerHTML = h;
+}
+function setPh(p){ st.phaseOverride = (st.phaseOverride===p) ? null : p; save(); render();
+  toast(st.phaseOverride ? "Fase forzata manualmente" : "Fase automatica ripristinata"); }
+
+/* ---------------- render / nav ---------------- */
+function render(){
+  document.getElementById("hDate").textContent = cur.getDate()+" "+MONTHS[cur.getMonth()]+" "+cur.getFullYear();
+  document.getElementById("hDay").textContent = DAYS[cur.getDay()];
+  renderOggi(); renderCibo(); renderProg(); renderInfo();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+  document.getElementById("v-"+b.dataset.v).classList.add("on"); window.scrollTo(0,0);
+});
+document.getElementById("bPrev").onclick=()=>{ cur.setDate(cur.getDate()-1); render(); };
+document.getElementById("bNext").onclick=()=>{ cur.setDate(cur.getDate()+1); render(); };
+document.getElementById("bToday").onclick=()=>{ cur=new Date(); cur.setHours(12,0,0,0); render(); };
+render();
+
+</script>
+</body>
+</html>
